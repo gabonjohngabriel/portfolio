@@ -1,0 +1,11 @@
+# Copy this file to `.dev.vars` for local development with `npm run dev` / `npm run preview`.
+# NEVER commit `.dev.vars` to version control.
+# In production, set these with:
+#   npx wrangler secret put ADMIN_PASSWORD
+#   npx wrangler secret put SESSION_SECRET
+
+ADMIN_PASSWORD=change-me-local-admin-password
+SESSION_SECRET=replace-with-at-least-32-random-characters-for-hmac
+# Optional: custom public R2 bucket URL (e.g. https://media.yourdomain.com)
+# Leave unset to serve images automatically via /api/media/<key>
+# R2_PUBLIC_BASE_URL=

@@ -1,0 +1,124 @@
+---
+import { env } from "cloudflare:workers";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { Navbar } from "../../components/chrome/Navbar";
+import { UtilityDock } from "../../components/chrome/UtilityDock";
+import { AlbumDetailGallery } from "../../components/blog/AlbumDetailGallery";
+import { getPostBySlug } from "../../lib/blog/r2-store";
+import { getMediaUrl } from "../../lib/blog/media";
+import { getOptionalPublicMediaBaseUrl } from "../../lib/cloudflare/env";
+import { PROFILE } from "../../data/profile";
+
+export const prerender = false;
+
+const slug = Astro.params.slug?.trim();
+const post = slug
+  ? await getPostBySlug(env.BLOG_BUCKET, slug, { includeDrafts: Astro.locals.isAdmin })
+  : null;
+
+if (!post) {
+  return new Response("Album post not found.", { status: 404 });
+}
+
+const publicMediaBase = getOptionalPublicMediaBaseUrl();
+const hydratedImages = post.images.map((img) => ({
+  id: img.id,
+  key: img.key,
+  alt: img.alt,
+  url: getMediaUrl(img.key, publicMediaBase),
+}));
+
+const coverImage =
+  hydratedImages.find((img) => img.id === post.coverImageId) ?? hydratedImages[0];
+const ogImageUrl = coverImage
+  ? coverImage.url.startsWith("http")
+    ? coverImage.url
+    : new URL(coverImage.url, Astro.url.origin).href
+  : undefined;
+
+const formattedDate = new Date(post.createdAt).toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+---
+
+<BaseLayout
+  title={`${post.title} — ${PROFILE.name}`}
+  description={post.description.slice(0, 160) || `Visual album post by ${PROFILE.name}.`}
+  ogImage={ogImageUrl}
+  ogType="article"
+  noIndex={post.status === "draft"}
+>
+  <Navbar client:load activeRoute="blog" />
+
+  <main id="main-content" class="min-h-screen bg-[var(--surface-night)] pt-24 pb-24">
+    <article class="site-container max-w-3xl">
+      <div class="flex items-center justify-between gap-4">
+        <a
+          href="/blog"
+          class="inline-flex min-h-[40px] items-center gap-2 text-sm font-medium text-[var(--accent-primary)] no-underline hover:text-[var(--accent-secondary)]"
+        >
+          ← Back to Visual Feed
+        </a>
+        {Astro.locals.isAdmin && (
+          <a
+            href="/admin"
+            class="inline-flex min-h-[38px] items-center rounded-full border border-[var(--border-dark-strong)] bg-[var(--surface-card)] px-4 text-xs font-medium text-[var(--ink-light)] no-underline hover:border-[var(--accent-primary)]"
+          >
+            Manage in Admin
+          </a>
+        )}
+      </div>
+
+      {post.status === "draft" && (
+        <div
+          role="status"
+          class="mt-6 rounded-xl border border-[var(--accent-secondary)]/50 bg-[var(--surface-card)] px-4 py-3 text-sm text-[var(--accent-secondary)]"
+        >
+          <strong>Draft Preview:</strong> Only visible while signed in as admin. Visitors receive
+          404 until published.
+        </div>
+      )}
+
+      <header class="mt-6 border-b border-[var(--border-dark)] pb-6">
+        <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--ink-light-muted)]">
+          <span>{PROFILE.name}</span>
+          <span aria-hidden="true">·</span>
+          <time datetime={post.createdAt}>{formattedDate}</time>
+          <span aria-hidden="true">·</span>
+          <span>
+            {hydratedImages.length} {hydratedImages.length === 1 ? "photo" : "photos"}
+          </span>
+        </div>
+
+        <h1 class="mt-3 text-3xl sm:text-5xl font-semibold tracking-[-0.03em] leading-[1.08] text-[var(--ink-light)]">
+          {post.title}
+        </h1>
+
+        {post.tags.length > 0 && (
+          <div class="mt-4 flex flex-wrap gap-2">
+            {post.tags.map((tag) => (
+              <a
+                href={`/blog?tag=${encodeURIComponent(tag)}`}
+                class="rounded-full border border-[var(--border-dark)] bg-[var(--surface-card)] px-3 py-1 font-mono text-xs text-[var(--accent-primary)] no-underline hover:border-[var(--accent-primary)]"
+              >
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )}
+      </header>
+
+      {post.description && (
+        <div class="mt-6 whitespace-pre-line text-base sm:text-lg leading-relaxed text-[var(--ink-light)]">
+          {post.description}
+        </div>
+      )}
+
+      <AlbumDetailGallery client:load images={hydratedImages} postTitle={post.title} />
+    </article>
+  </main>
+
+  <UtilityDock client:load />
+</BaseLayout>

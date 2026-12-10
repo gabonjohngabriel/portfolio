@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { PortfolioApp } from "../components/sections/PortfolioApp";
+---
+
+<BaseLayout
+  title="John Gabriel Gabon — Full-Stack & Systems Frontend Engineer"
+  description="Personal developer portfolio and R2-powered visual engineering blog by John Gabriel Gabon. Built on Astro and Cloudflare Workers."
+>
+  <PortfolioApp client:load />
+</BaseLayout>

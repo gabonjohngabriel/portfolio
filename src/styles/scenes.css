@@ -1,0 +1,71 @@
+/* Sticky Craft Chapters — CSS-variable-driven scrub progress */
+.portfolio-chapter {
+  --chapter-progress: 1;
+  --chapter-accent: var(--accent-primary);
+  opacity: calc(0.42 + var(--chapter-progress) * 0.58);
+  transform: translate3d(0, calc((1 - var(--chapter-progress)) * 22px), 0);
+  border-color: color-mix(
+    in srgb,
+    var(--chapter-accent) calc(16% + var(--chapter-progress) * 44%),
+    var(--border-light)
+  );
+  transition: border-color 180ms ease;
+}
+
+.chapter-progress-bar {
+  transform-origin: left center;
+  transform: scaleX(var(--chapter-progress, 1));
+  background-color: var(--chapter-accent, var(--accent-primary));
+}
+
+/* 3D Z-Depth Shipped-Work Collage Tunnel — pure CSS clamp() tile math */
+.collage-tunnel-section {
+  --zoom-outro-progress: 1;
+}
+
+.collage-tile {
+  --tile-depth: 0.25;
+  --tile-local: clamp(
+    0,
+    calc((var(--zoom-outro-progress, 1) - var(--tile-depth) * 0.55) / 0.45),
+    1
+  );
+  opacity: calc(0.24 + var(--tile-local) * 0.76);
+  transform: perspective(1100px)
+    translate3d(
+      0,
+      calc((1 - var(--tile-local)) * 34px),
+      calc((1 - var(--tile-local)) * -120px)
+    )
+    scale(calc(0.92 + var(--tile-local) * 0.08));
+  will-change: transform, opacity;
+}
+
+/* Experience scrubbed timeline cards */
+.experience-panel {
+  --exp-progress: 1;
+  opacity: calc(0.45 + var(--exp-progress) * 0.55);
+  transform: translate3d(0, calc((1 - var(--exp-progress)) * 18px), 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-chapter,
+  .collage-tile,
+  .experience-panel {
+    --chapter-progress: 1;
+    --zoom-outro-progress: 1;
+    --exp-progress: 1;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+html[data-reduced-motion="true"] .portfolio-chapter,
+html[data-reduced-motion="true"] .collage-tile,
+html[data-reduced-motion="true"] .experience-panel {
+  --chapter-progress: 1;
+  --zoom-outro-progress: 1;
+  --exp-progress: 1;
+  opacity: 1 !important;
+  transform: none !important;
+}

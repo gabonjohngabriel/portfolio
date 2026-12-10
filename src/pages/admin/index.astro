@@ -1,0 +1,39 @@
+---
+import { env } from "cloudflare:workers";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { Navbar } from "../../components/chrome/Navbar";
+import { AdminDashboard } from "../../components/admin/AdminDashboard";
+import type { AdminPostListItem } from "../../components/admin/PostManageList";
+import { listAllPosts } from "../../lib/blog/r2-store";
+import { getMediaUrl } from "../../lib/blog/media";
+import { getOptionalPublicMediaBaseUrl } from "../../lib/cloudflare/env";
+
+export const prerender = false;
+
+const publicMediaBase = getOptionalPublicMediaBaseUrl();
+const rawPosts = await listAllPosts(env.BLOG_BUCKET);
+
+const initialPosts: AdminPostListItem[] = rawPosts.map((post) => ({
+  id: post.id,
+  slug: post.slug,
+  title: post.title,
+  excerpt: post.excerpt,
+  tags: post.tags,
+  status: post.status,
+  imageCount: post.imageCount,
+  createdAt: post.createdAt,
+  updatedAt: post.updatedAt,
+  previewImages: post.previewImages.map((img) => ({
+    id: img.id,
+    alt: img.alt,
+    url: getMediaUrl(img.key, publicMediaBase),
+  })),
+}));
+---
+
+<BaseLayout title="Admin Studio — John Gabriel Gabon" noIndex={true}>
+  <Navbar client:load activeRoute="admin" />
+  <main id="main-content" class="min-h-screen bg-[var(--surface-night)] pt-24 pb-24">
+    <AdminDashboard client:load initialPosts={initialPosts} />
+  </main>
+</BaseLayout>

@@ -1,0 +1,30 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "gabonjohngabriel-portfolio",
+	"main": "@astrojs/cloudflare/entrypoints/server",
+	"compatibility_date": "2026-12-10",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"assets": {
+		"binding": "ASSETS",
+		"directory": "./dist"
+	},
+	"r2_buckets": [
+		{
+			"binding": "BLOG_BUCKET",
+			"bucket_name": "gabonjohngabriel-blog-media"
+		},
+		{
+			"bucket_name": "gabonjohngabriel-blog-media",
+			"binding": "gabonjohngabriel_blog_media",
+			"remote": true
+		}
+	],
+	"observability": {
+		"enabled": true,
+		"traces": {
+			"enabled": true
+		}
+	}
+}

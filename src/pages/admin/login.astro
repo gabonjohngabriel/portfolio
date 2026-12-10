@@ -1,0 +1,21 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { AdminLoginForm } from "../../components/admin/AdminLoginForm";
+
+export const prerender = false;
+
+if (Astro.locals.isAdmin) {
+  return Astro.redirect("/admin", 302);
+}
+---
+
+<BaseLayout title="Admin Sign In — John Gabriel Gabon" noIndex={true}>
+  <main
+    id="main-content"
+    class="min-h-[100svh] flex items-center justify-center bg-[var(--surface-night)] px-5 py-16"
+  >
+    <div class="w-full max-w-md">
+      <AdminLoginForm client:load />
+    </div>
+  </main>
+</BaseLayout>
